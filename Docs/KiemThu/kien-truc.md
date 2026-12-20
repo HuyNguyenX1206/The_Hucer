@@ -1,6 +1,6 @@
 # Kiến trúc H1, nội thất và va chạm
 
-Áp dụng cho [THE HUCER v0.1.0](https://github.com/Khanhshn/THE-HUCER/tree/0e30e85aa1f2e78064cf6c892c8d99de101884be). Tài liệu này mô tả dữ liệu tham chiếu và những việc cần kiểm tra.
+Áp dụng cho [THE HUCER v0.1.0](https://github.com/Khanhshn/THE-HUCER/tree/0e30e85aa1f2e78064cf6c892c8d99de101884be). Lượt chạy tự động cuối đạt 25/25 kiểm tra trong 4 kịch bản. Tầng 5 và 3 cần lưu ý một điểm rẽ trong phòng giáo viên.
 
 Quản lý kiến trúc H1, kiểm tra nội thất và va chạm trong phòng 506, phòng giáo viên và phòng trọ. Rà lối qua hàng ghế, điểm đứng và giường.
 
@@ -42,14 +42,36 @@ Bảng dưới liên kết các vật liệu trong Surfaces.json với ảnh dù
 | [H1_HUCE_PS1_RETRO.blend](https://github.com/Khanhshn/THE-HUCER/blob/0e30e85aa1f2e78064cf6c892c8d99de101884be/GameAsset/H1_Floor6/H1_HUCE_PS1_RETRO.blend) | 6245 | 92425 | 0 | 29 |
 | [PhongTro_8m2.blend](https://github.com/Khanhshn/THE-HUCER/blob/0e30e85aa1f2e78064cf6c892c8d99de101884be/GameAsset/PhongTro_8m2/PhongTro_8m2.blend) | 464 | 5260 | 0 | 4 |
 
-## Kịch bản kiểm thử
+## Chạy thử trên Unity Player
 
-| Mã | Thao tác | Kết quả mong đợi | Kết quả thực tế |
-| --- | --- | --- | --- |
-| DUONG-01 | Trong phòng 506 đi từ chỗ Minh qua hàng cuối rồi lên bàn đầu. | Đi qua được khoảng trống, không mắc góc bàn hoặc lọt sàn. | Đã rà EmptyDeskPassage và Scene02Checks. Ca tự động yêu cầu 20 ghế trống sau khi đứng lên và thử một đoạn ngang 2,15 m. Chưa thử toàn tuyến qua hàng cuối lên bàn đầu trong Unity. |
-| DUONG-02 | Ở cảnh 2 cúi bằng Ctrl tại ngăn bàn của Minh và thử lấy đèn pin. | Đúng khoảng cách thì nhặt được, đứng lên ở lối trống không kẹt. | Scene02_H1_Night.unity đặt đèn tại (−3.28, 0.615, −3.105). Scene02Checks có kiểm tra ngắm khi cúi và nhặt đèn. Chưa thử Ctrl, E và đứng dậy trong game. |
-| DUONG-03 | Ở cảnh 6 vào phòng giáo viên tầng 5, 4 và 3. | Tiếp cận được từng bàn riêng và tương tác được với chìa khóa. | Scene06Setup và Scene06Boundary ghép đúng tầng 5 → 404, tầng 4 → 207, tầng 3 → 603. Chưa thử đi từ cửa đến từng bàn và nhặt chìa. |
-| DUONG-04 | Kết thúc một nhánh trò chuyện bình thường ở cảnh 5, đứng lên và đi tới giường. | Không mắc nội thất, nhấn E tại giường để tới cảnh 6. | Trong Scene05.unity, điểm đứng cách cạnh giường 0,61 m theo trục X. Chưa thử đi lại, nhấn E và chuyển cảnh sau hội thoại. |
+Đã xác minh SHA-256 của [bản Windows x64 v0.1.0](https://github.com/Khanhshn/THE-HUCER/releases/tag/v0.1.0) theo `SHA256SUMS.txt` và mở menu bản phát hành trên Debian 13, Wine 10.0, Direct3D 11, 800 × 450. Unity Player báo phiên bản `6000.4.7f1 (f3c3c4248748)`, PhysX 4.1.2.
+
+Bốn ca dưới đây chạy tự động trên bản sao riêng. Biên dịch lại phần C# gameplay từ `0e30e85` kèm mã kiểm thử để nạp cảnh, mô phỏng bàn phím và chuột qua Unity Input System, điều khiển hướng nhìn và đọc kết quả. Dùng hàm `MovePlayer` của game theo bước 0,02 giây, kiểm tra va chạm bằng CharacterController. Giữ nguyên dữ liệu cảnh và tài nguyên trong bản Windows. Không đưa DLL kiểm thử vào nhánh.
+
+Chưa thử thủ công trên Windows, chưa chạy Play Mode của Unity Editor hoặc build lại từ kho nhóm. Wine báo lỗi tải AppUINativePlugin, thiếu phông LegacyRuntime và không có thiết bị âm thanh. Một số nhãn trên màn hình hiển thị thiếu chữ. Kết quả bên dưới chỉ đánh giá di chuyển, tương tác và chuyển cảnh.
+
+## Kết quả kiểm thử
+
+| Mã | Thao tác và tiêu chí | Kết quả thực tế |
+| --- | --- | --- |
+| DUONG-01 | Đứng lên ở phòng 506, đi qua hàng cuối đến bàn đầu, không mắc ghế hoặc lọt sàn. | **Đạt.** Sau khi nhấn E, cả 20 lối ghế trống đều mở. Đi tới R6 C3 và quay về được. Độ lệch cao lớn nhất trên mỗi đoạn là 0,01 m, dưới ngưỡng 0,08 m. |
+| DUONG-02 | Cúi tại ngăn bàn Minh, lấy đèn pin và đứng lên ở lối trống. | **Đạt.** Khi giữ Ctrl, tia ngắm trúng đèn. Nhấn E đưa đèn vào kho đồ và ẩn vật thể. Đi ra lối trống, thả Ctrl, nhân vật trở lại tư thế đứng. |
+| DUONG-03 | Đi từ hành lang đến từng bàn giáo viên ở tầng 5, 4, 3 rồi nhặt chìa. | **Đạt khi đi vòng góc bàn.** Cả ba đường NavMesh đều hoàn chỉnh. Lượt cuối đi bộ từ hành lang đến từng bàn, nhắm đúng chìa và nhấn E. Ba chìa 404, 207 và 603 đều vào kho đồ. Xem hai điểm rẽ cần chú ý bên dưới. |
+| DUONG-04 | Kết thúc nhánh trò chuyện thường, đứng dậy, đi đến giường, nhấn E sang cảnh 6. | **Đạt.** Chọn “1 triệu”, tắt điện thoại và nhấn E đứng dậy. Đi ngang 0,46 m, trở lại và tiến về giường. Tia ngắm trúng giường. Sau khi nhấn E, cảnh 6 tải xong với 1.000.000 VNĐ. |
+
+### Vị trí để tái hiện
+
+Tọa độ thế giới Unity, đơn vị mét. Các cặp là (X, Z), các bộ ba là (X, Y, Z).
+
+- **Phòng 506** — Nạp trực tiếp cảnh 2, chờ Minh tỉnh. Từ ghế (−3.20, 0.00, −2.66), nhấn E để tới (−4.32, 0.02, −2.66). Đi ngang theo +X qua khe ở Z = −2.70 đến lối giữa X = 1.30, đi theo −Z tới Z = −8.21 rồi rẽ về X = −0.40. Trở lại theo lối giữa. Tại (−2.15, 0.02, −2.70), cúi nhìn về đèn ở (−3.28, 0.615, −3.105). Sau khi nhặt, đi đến (−4.29, 0.02, −2.66) rồi đứng lên.
+- **Phòng giáo viên** — Đặt Minh tại hành lang (−6.40, 35.10) trên từng tầng. Đi tới gần (4.00, 35.86), nhìn chếch xuống theo +X về chìa tại (4.94, 35.86). Cao độ chìa lần lượt là 0.803, −2.797 và −6.397. Lượt cuối kiểm tra riêng từng tầng, không đi cầu thang giữa các tầng.
+- **Phòng trọ** — Nạp cảnh 5 từ đầu cuộc trò chuyện với mẹ, không kiểm tra thao tác mở khóa điện thoại. Sau khi đứng ở (1.69, 0.02, 1.58), thử lối bên ghế rồi tiến tới (1.51, 0.02, 1.58). Nhìn về −X chếch xuống 46° và nhấn E. Cảnh 6 được nạp bằng chuyển cảnh của game.
+
+### Điểm rẽ cần lưu ý ở tầng 5 và 3
+
+Lượt đầu, `NavMesh.CalculatePath` trả về `PathComplete` nhưng khi yêu cầu nhân vật tới sát điểm (1.98, 32.40) với sai số dưới 0,08 m, nhân vật dừng ở (1.98, 32.27) trên cả hai tầng. Hai phép kiểm tra đi bộ không đạt. Lượt này chỉ thử nhặt chìa ở hai tầng đó sau khi đặt nhân vật tại bàn.
+
+Lượt cuối đổi riêng mốc đi của bài kiểm thử thành (1.98, 32.20), sau đó đi tiếp qua (3.36, 32.40) và (3.63, 32.73). Minh đến được bàn bằng cách đi bộ ở cả hai tầng. Tầng 4 giữ nguyên đường đi. Không chỉnh collider, NavMesh hay mô hình H1. Khi ghép dự án, cần kiểm tra lại khoảng cách đổi hướng của AI tại góc này trước khi kết luận có lỗi đường đi.
 
 ## Kết quả đối chiếu v0.1.0
 
@@ -58,12 +80,3 @@ Trên Linux, dùng Python và Git để so khớp 380/380 tệp với kích thư
 - Đã đọc hai tệp `source_export_validation.json`. Các số mesh, đỉnh và vật liệu khớp bảng trên. Hai mã nguồn bắt đầu bằng `fdc53674` và `34ea464c`. Hai danh sách cửa giống nhau cả về thứ tự và vị trí, mỗi danh sách có 106 mã duy nhất.
 - Cả 8 ảnh trong bảng đều có trong gói. `Surfaces.json` còn tham chiếu `Trang_Face` → [T38.png](https://github.com/Khanhshn/THE-HUCER/blob/0e30e85aa1f2e78064cf6c892c8d99de101884be/Assets/TheHucer/Scene05/T38.png). Ảnh này có trong bản gốc, nằm ngoài 380 tệp. Kiểm tra lại sau khi ghép nhóm.
 - Giải nén Zstandard cho thấy cả hai tệp Blender có đầu tệp `BLENDER17-01v0503`. H1 có các chuỗi `SCScene`, `SCScene.001` và `OBROOM_506_SMALL`. Blender 4.3.2 không mở được hai tệp. Chưa đếm lại đối tượng, mesh hoặc ảnh nhúng trong Blender 5.3.
-
-## Mốc chơi thử trên Unity 6000.4.7f1
-
-Máy kiểm tra chưa có Unity. Các phím và hướng nhìn dưới đây là hướng dẫn tái hiện, chưa có thao tác trực tiếp hay kết quả Play Mode.
-
-1. **DUONG-01** — Nhấn E đứng dậy, dùng WASD đi qua hàng cuối rồi quay về bàn đầu. [Scene02Checks](../../Assets/Editor/Scene02Checks.cs) dùng hai mốc NightPoint (4.30, 84.30, 15.175) và (2.15, 84.30, 15.175). Thử cả hai chiều và kiểm tra độ lệch cao dưới 0,08 m trên đoạn này. [EmptyDeskPassage](../../Assets/TheHucer/Gameplay/EmptyDeskPassage.cs) đổi collider ghế trống, giữ nguyên hình ảnh.
-2. **DUONG-02** — Từ lối cạnh bàn Minh, giữ Ctrl, nhìn vào đèn dưới mặt bàn rồi nhấn E. Trở lại lối trống, thả Ctrl và kiểm tra có đứng thẳng được không.
-3. **DUONG-03** — Theo [Scene06Setup](../../Assets/Editor/Scene06Setup.cs), tâm chìa ở X = 4.94, Z = 35.86 và Y lần lượt là 0.803, −2.797, −6.397 m. Đứng tại X ≈ 4.00 cùng Z trên sàn từng tầng, nhìn về +X xuống mặt bàn rồi nhấn E. Thử đi bộ từ cửa vì đặt nhân vật trực tiếp cạnh bàn không xác nhận được lối vào.
-4. **DUONG-04** — Tắt điện thoại và nhấn E đứng tại (1.69, 0.015, 1.575). Giường có tâm (0.555, 0.305, 1.83), rộng 1,05 m theo X nên cạnh gần nằm ở X = 1.08. Khoảng cách tính từ điểm đứng chưa trừ bán kính nhân vật. Theo [Scene05Checks](../../Assets/Editor/Scene05Checks.cs), đi ngang rồi trở lại, nhìn về −X chếch xuống 46° và nhấn E. Xác nhận cảnh 6 tải xong.
