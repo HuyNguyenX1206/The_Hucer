@@ -89,6 +89,12 @@ public static partial class Scene01StoryChecks
         Check(player.StandUp(),"506 standing");
         night.frontDoor.ApplyOpening(1);night.rearDoor.ApplyOpening(1);
         Check(!Q.Sees(Vector3.zero,Vector3.up*3.6f) && Q.Sees(Vector3.zero,Vector3.right*10) && !Q.Sees(Vector3.zero,Vector3.right*10.01f),"radius");
+        for(int f=1;f<=6;f++)
+        {
+            var p=new Vector3(-6.4f,(f-5)*3.6f+.02f,0);
+            Check(Q.Floor(p)==f && Q.Sees(p,p+Vector3.right*9.99f) && Q.Sees(p,p+Vector3.right*10f) && !Q.Sees(p,p+Vector3.right*10.01f),"sees boundary floor "+f);
+            if(f<6)Check(!Q.Sees(p,p+Vector3.up*3.6f) && !Q.Sees(p,p+Vector3.up*1.81f),"cross-floor sees "+f);
+        }
         var rolls=Enumerable.Range(0,100);
         foreach(int i in new[]{-1,0,1})Check(rolls.Count(r=>Q.Stair(4,r)==i)==(i==0?20:40),"stair odds");
         Check(rolls.Count(r=>Q.Stair(1,r)==1)==80 && rolls.Count(r=>Q.Stair(6,r)==-1)==80,"end floors");
@@ -137,9 +143,12 @@ public static partial class Scene01StoryChecks
         Check(shop3.TryInteract(player) && !q.Buy(true,true) && q.Money==1000000,"coin absent");
         yield return Shot("06_Store");
         Check(q.Buy(true) && q.Money==0 && q.tray.gameObject.activeSelf,"cash");
+        string traySlot=MinhSaveGame.SlotPath(1);
+        Check(MinhSaveGame.TrySaveAt(player,traySlot,out error) && MinhSaveGame.TryLoadAt(player,traySlot,out error),"tray save/load "+error);
+        Check(q.Money==0 && q.Capture().paid && q.tray.gameObject.activeSelf && q.tray.available && !player.Inventory.Contains("pencil"),"tray state after load");
         Check(shop3.TryInteract(player) && !q.Buy(true) && !q.Buy(false),"double purchase / no money");
         q.ClosePanel();
-        Check(q.tray.TryInteract(player) && !q.tray.TryInteract(player),"cash tray");
+        Check(q.tray.TryInteract(player) && player.Inventory.Contains("pencil") && q.Money==0 && !q.tray.TryInteract(player),"cash tray");
         Check(MinhSaveGame.TryLoad(player,out error),error);
         Check(shop5.TryInteract(player) && !q.Buy(true) && q.Buy(false) && q.held.activeSelf && q.Money==750000,"snack shop");
         yield return Shot("06_Bar");
